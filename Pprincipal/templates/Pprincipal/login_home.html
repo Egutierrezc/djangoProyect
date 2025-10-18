@@ -1,0 +1,41 @@
+{% extends 'Pprincipal/base.html' %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+                
+                <h2 class="card-title text-center mb-4">Inicia Sesión</h2>
+                
+                {% if login_form.errors %}
+                    <p class="alert alert-danger">Usuario o contraseña inválidos. Inténtalo de nuevo.</p>
+                {% endif %}
+                
+                <form method="post" action="{% url 'home' %}">
+                    {% csrf_token %}
+                    
+                    {% for field in login_form %}
+                        {% if field.label != 'Remember Me' %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary btn-block mt-3">Ingresar</button>
+                </form>
+                
+                <hr class="mt-4 mb-4">
+
+                <p class="text-center mb-0">
+                    ¿No tienes cuenta?
+                </p>
+                <a href="{% url 'register' %}" class="btn btn-outline-success btn-block mt-2">
+                    Regístrate Aquí
+                </a>
+                
+            </div>
+        </div>
+    </div>
+{% endblock %}

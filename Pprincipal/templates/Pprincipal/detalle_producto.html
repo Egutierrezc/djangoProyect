@@ -1,0 +1,107 @@
+{% extends 'Pprincipal/base.html' %}
+
+{% block content %}
+    
+    <!-- Breadcrumb (Ruta de Navegación) -->
+    <nav aria-label="breadcrumb" class="bg-light p-3 rounded mb-4 shadow-sm">
+        <ol class="breadcrumb mb-0 bg-light">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ producto.categoria.get_url }}" class="text-decoration-none">{{ producto.categoria.nombre }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ producto.nombre }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        
+        <!-- Columna de Imagen (Izquierda) -->
+        <div class="col-md-6 mb-4">
+            <div class="shadow-lg rounded overflow-hidden" style="border: 1px solid #cceeff;">
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" class="img-fluid w-100" alt="{{ producto.nombre }}" style="max-height: 500px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light p-5 text-center" style="height: 500px; display: flex; align-items: center; justify-content: center; color: #004d73;">
+                        <span class="h4">❄️ Imagen no disponible</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Columna de Información y Compra (Derecha) -->
+        <div class="col-md-6">
+            <h1 class="display-4 font-weight-light text-capitalize mb-2">{{ producto.nombre }}</h1>
+            
+            <p class="text-secondary mb-4">Categoría: 
+                <a href="{{ producto.categoria.get_url }}" class="text-decoration-none font-weight-bold" style="color: #007399;">
+                    {{ producto.categoria.nombre }}
+                </a>
+            </p>
+            
+            <!-- Precio Destacado -->
+            <h2 class="display-3 font-weight-bolder mb-4" style="color: #004d73;">
+                ${{ producto.precio|floatformat:0 }}
+            </h2>
+            
+            <hr class="my-4">
+            
+            <!-- Sección de Compra y Carrito -->
+            
+            <!-- NOTA: Debes crear la vista 'add_to_cart' en urls.py y views.py -->
+            <form action="{% url 'add_to_cart' producto.slug %}" method="post">
+                {% csrf_token %}
+                
+                <!-- Stock -->
+                <p class="mb-3"><strong>Disponibilidad:</strong> 
+                    {% if producto.stock > 0 %}
+                        <span class="badge badge-success p-2">En Stock ({{ producto.stock }} unidades)</span>
+                        <input type="hidden" id="max-stock" value="{{ producto.stock }}">
+                    {% else %}
+                        <span class="badge badge-danger p-2">Agotado</span>
+                    {% endif %}
+                </p>
+                
+                {% if producto.stock > 0 %}
+                    <!-- 1. Selección de Cantidad -->
+                    <div class="form-group row align-items-center mb-4">
+                        <label for="id_cantidad" class="col-auto col-form-label font-weight-bold">Cantidad:</label>
+                        <div class="col-4">
+                            <!-- Input para seleccionar la cantidad -->
+                            <input type="number" 
+                                   name="cantidad" 
+                                   id="id_cantidad" 
+                                   class="form-control form-control-lg text-center" 
+                                   value="1" 
+                                   min="1" 
+                                   max="{{ producto.stock }}" 
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- 2. Botón Añadir al Carrito -->
+                    <button type="submit" 
+                            class="btn btn-primary btn-lg btn-block mt-4 shadow-sm"
+                            style="background-color: #007399; border-color: #007399;">
+                        Añadir al Carrito
+                    </button>
+                    
+                {% else %}
+                    <!-- Botón deshabilitado si no hay stock -->
+                    <button type="button" class="btn btn-secondary btn-lg btn-block mt-4" disabled>
+                        Producto Agotado
+                    </button>
+                {% endif %}
+            </form>
+            
+            <hr class="my-5">
+            
+            <!-- Descripción del Producto -->
+            <h4 class="font-weight-bold" style="color: #004d73;">Descripción del Artículo</h4>
+            <div class="card p-3 bg-white shadow-sm" style="border: 1px solid #cceeff;">
+                <p class="lead text-muted">{{ producto.descripcion|safe }}</p>
+            </div>
+            
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary mt-5">
+                <i class="fas fa-arrow-left"></i> Volver a la Tienda
+            </a>
+        </div>
+    </div>
+{% endblock %}
